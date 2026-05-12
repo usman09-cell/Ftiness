@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>RiseFit — Usman's Fitness OS</title>
+  <!-- TailwindCSS CDN + Font Awesome Icons + Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at 10% 20%, #0a0a14, #030308);
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 20, 30, 0.7);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      transition: all 0.2s;
+    }
+    .glass-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #a855f7, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -5px #3b82f680;
+    }
+    .bottom-nav-active {
+      background: #3b82f620;
+      color: #3b82f6;
+      border-bottom: 2px solid #3b82f6;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeSlide 0.25s ease-out; }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #1e1e2e; }
+    ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+  </style>
+</head>
+<body class="text-gray-200">
+
+  <!-- HERO SECTION -->
+  <div id="heroSection" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl transition-all duration-700">
+    <div class="text-center max-w-3xl px-6 animate-[fadeSlide_0.6s_ease-out]">
+      <h1 class="text-6xl md:text-7xl font-black bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">RiseFit</h1>
+      <p class="text-xl md:text-2xl mt-4 text-gray-300">Usman, your journey to greatness starts now.</p>
+      <div class="mt-8 flex flex-wrap gap-4 justify-center">
+        <div class="glass-card p-4 rounded-2xl w-48"><i class="fas fa-dumbbell text-3xl text-blue-400"></i><p class="text-sm mt-2">Smart Workouts</p></div>
+        <div class="glass-card p-4 rounded-2xl w-48"><i class="fas fa-utensils text-3xl text-purple-400"></i><p class="text-sm mt-2">Balanced Meals</p></div>
+        <div class="glass-card p-4 rounded-2xl w-48"><i class="fas fa-chart-line text-3xl text-green-400"></i><p class="text-sm mt-2">Track Progress</p></div>
+      </div>
+      <button id="startJourneyBtn" class="btn-primary mt-10 px-8 py-4 rounded-2xl text-lg font-bold shadow-lg">✨ Start Your Journey ✨</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP CONTAINER (hidden initially) -->
+  <div id="appContainer" class="hidden min-h-screen relative pb-20 md:pb-0">
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="fixed left-0 top-0 bottom-0 w-72 bg-gray-900/80 backdrop-blur-lg border-r border-white/10 hidden lg:flex flex-col p-6 z-30">
+      <div class="text-3xl font-extrabold flex items-center gap-2 mb-10"><i class="fas fa-fire text-blue-500"></i><span class="gradient-text">RiseFit</span><span class="text-sm text-blue-300 ml-2">Usman</span></div>
+      <nav class="flex-1 space-y-3">
+        <button data-nav="dashboard" class="nav-desktop w-full text-left p-3 rounded-xl flex items-center gap-3 hover:bg-white/10 transition"><i class="fas fa-tachometer-alt w-6"></i> Dashboard</button>
+        <button data-nav="workout" class="nav-desktop w-full text-left p-3 rounded-xl flex items-center gap-3 hover:bg-white/10 transition"><i class="fas fa-dumbbell w-6"></i> Workout Plan</button>
+        <button data-nav="meals" class="nav-desktop w-full text-left p-3 rounded-xl flex items-center gap-3 hover:bg-white/10 transition"><i class="fas fa-apple-alt w-6"></i> Meals</button>
+        <button data-nav="progress" class="nav-desktop w-full text-left p-3 rounded-xl flex items-center gap-3 hover:bg-white/10 transition"><i class="fas fa-chart-line w-6"></i> Progress</button>
+        <button data-nav="checkin" class="nav-desktop w-full text-left p-3 rounded-xl flex items-center gap-3 hover:bg-white/10 transition"><i class="fas fa-calendar-check w-6"></i> Daily Check-In</button>
+      </nav>
+      <button id="resetAllDataBtn" class="mt-auto mb-4 bg-red-500/20 hover:bg-red-500/40 py-2 rounded-xl text-sm transition">⟳ Reset All Data</button>
+      <div class="text-xs text-gray-500 text-center">© RiseFit — powered by localStorage</div>
+    </aside>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <div class="lg:hidden fixed bottom-0 left-0 right-0 glass-card border-t border-white/10 z-40 flex justify-around p-3 rounded-t-2xl">
+      <button data-mobile-nav="dashboard" class="mobile-nav-btn flex flex-col items-center text-xs p-2 rounded-xl"><i class="fas fa-tachometer-alt text-xl"></i><span>Home</span></button>
+      <button data-mobile-nav="workout" class="mobile-nav-btn flex flex-col items-center text-xs p-2 rounded-xl"><i class="fas fa-dumbbell text-xl"></i><span>Workout</span></button>
+      <button data-mobile-nav="meals" class="mobile-nav-btn flex flex-col items-center text-xs p-2 rounded-xl"><i class="fas fa-apple-alt text-xl"></i><span>Meals</span></button>
+      <button data-mobile-nav="progress" class="mobile-nav-btn flex flex-col items-center text-xs p-2 rounded-xl"><i class="fas fa-chart-line text-xl"></i><span>Progress</span></button>
+      <button data-mobile-nav="checkin" class="mobile-nav-btn flex flex-col items-center text-xs p-2 rounded-xl"><i class="fas fa-calendar-check text-xl"></i><span>Check</span></button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="lg:ml-72 min-h-screen p-5 md:p-6">
+      <div id="dynamicContent" class="fade-in"></div>
+    </main>
+  </div>
+
+  <script>
+    // ----------------------------- GLOBAL STATE (persisted via localStorage) -----------------------------
+    let currentView = "dashboard";
+    let userStreak = 5;
+    let waterIntake = 0;          // liters
+    let dailyStepCount = 0;
+    let sleepHours = 0;
+    let weightEntries = [];        // { date: string, weight: number }
+    let weeklyWorkoutCompletion = { monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false };
+    let exerciseChecked = {};      // key: `${day}_${exerciseIndex}` -> boolean
+    let lastWorkoutStreakDate = null;   // track last date streak was incremented (YYYY-MM-DD)
+    let checkInModalShownToday = false;
+    let weightChart = null;
+
+    // Workout template data
+    const workoutData = {
+      monday: { name: "Monday — Upper Body A", exercises: ["Chest Press Machine — 3x10–12", "Lat Pulldown — 3x10–12", "Seated Cable Row — 3x10", "Dumbbell Shoulder Press — 3x10", "Dumbbell Bicep Curl — 2x12", "Rope Pushdown — 2x12", "15 min treadmill walk"] },
+      tuesday: { name: "Tuesday — Lower Body A", exercises: ["Leg Press — 3x12", "Bodyweight Squat — 3x12", "Romanian Deadlift — 3x10", "Seated Leg Curl — 3x12", "Calf Raises — 3x15", "Plank — 3x30 sec", "15 min incline walk"] },
+      wednesday: { name: "Wednesday — Rest / Walking", exercises: ["6000–10000 steps", "Stretching — 15 min"] },
+      thursday: { name: "Thursday — Upper Body B", exercises: ["Incline Dumbbell Press — 3x10", "Assisted Pull-Up or Lat Pulldown — 3x10", "Cable Row — 3x10", "Lateral Raises — 3x12", "Hammer Curl — 2x12", "Tricep Pushdown — 2x12", "15–20 min cardio"] },
+      friday: { name: "Friday — Lower Body B", exercises: ["Goblet Squat — 3x10", "Romanian Deadlift — 3x10", "Walking Lunges — 2x10 each leg", "Leg Extension — 3x12", "Calf Raises — 3x15", "Crunches — 3x12", "15 min incline walk"] },
+      saturday: { name: "Saturday — Light Cardio", exercises: ["30 min LISS cardio", "Core stability", "Stretching"] },
+      sunday: { name: "Sunday — Rest", exercises: ["Active recovery walk", "Deep stretching", "Hydration focus"] }
+    };
+
+    // Helper: load from localStorage
+    function loadFromLocalStorage() {
+      const stored = localStorage.getItem("RiseFit_Usman_Data");
+      if (stored) {
+        try {
+          const data = JSON.parse(stored);
+          userStreak = data.userStreak ?? 5;
+          waterIntake = data.waterIntake ?? 0;
+          dailyStepCount = data.dailyStepCount ?? 0;
+          sleepHours = data.sleepHours ?? 0;
+          weightEntries = data.weightEntries ?? [{ date: "Week 1", weight: 78 }, { date: "Week 2", weight: 76.5 }, { date: "Week 3", weight: 75.2 }];
+          weeklyWorkoutCompletion = data.weeklyWorkoutCompletion ?? { monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false };
+          exerciseChecked = data.exerciseChecked ?? {};
+          lastWorkoutStreakDate = data.lastWorkoutStreakDate ?? null;
+          checkInModalShownToday = data.checkInModalShownToday ?? false;
+        } catch(e) { console.warn(e); }
+      } else {
+        // default initial mock data
+        weightEntries = [{ date: "Week 1", weight: 78 }, { date: "Week 2", weight: 76.5 }, { date: "Week 3", weight: 75.2 }];
+      }
+    }
+
+    function saveToLocalStorage() {
+      const state = {
+        userStreak, waterIntake, dailyStepCount, sleepHours, weightEntries,
+        weeklyWorkoutCompletion, exerciseChecked, lastWorkoutStreakDate,
+        checkInModalShownToday
+      };
+      localStorage.setItem("RiseFit_Usman_Data", JSON.stringify(state));
+    }
+
+    // Reset all data
+    function resetAllData() {
+      if (confirm("⚠️ WARNING: This will erase all your progress, streak, water, steps, weight entries and checked exercises. Are you sure?")) {
+        userStreak = 0;
+        waterIntake = 0;
+        dailyStepCount = 0;
+        sleepHours = 0;
+        weightEntries = [{ date: "Week 1", weight: 78 }];
+        weeklyWorkoutCompletion = { monday: false, tuesday: false, wednesday: false, thursday: false, friday: false, saturday: false, sunday: false };
+        exerciseChecked = {};
+        lastWorkoutStreakDate = null;
+        checkInModalShownToday = false;
+        saveToLocalStorage();
+        if (currentView === "dashboard") renderDashboard();
+        else if (currentView === "workout") renderWorkoutPlan();
+        else if (currentView === "progress") renderProgress();
+        alert("All data has been reset.");
+      }
+    }
+
+    // Helper: get current day name (lowercase)
+    function getCurrentDayName() {
+      const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      return days[new Date().getDay()];
+    }
+
+    // Mark a full workout day as completed (updates streak & weekly completion)
+    function markWorkoutCompleteForDay(day) {
+      if (weeklyWorkoutCompletion[day]) {
+        alert("✅ You already completed this day's workout!");
+        return false;
+      }
+      weeklyWorkoutCompletion[day] = true;
+      // Streak logic: only increment if completing the actual current day and haven't already given streak today
+      const today = getCurrentDayName();
+      const todayDateStr = new Date().toISOString().slice(0,10);
+      if (day === today && lastWorkoutStreakDate !== todayDateStr) {
+        userStreak++;
+        lastWorkoutStreakDate = todayDateStr;
+        alert(`🔥 Incredible! Streak increased to ${userStreak} days! 🔥`);
+      } else if (day === today) {
+        alert(`Workout marked complete for today! Keep the momentum.`);
+      } else {
+        alert(`Workout logged for ${day}. You're on track!`);
+      }
+      // Mark all exercises of that day as checked automatically if you mark full day done (optional UX)
+      const exercises = workoutData[day]?.exercises || [];
+      exercises.forEach((_, idx) => {
+        exerciseChecked[`${day}_${idx}`] = true;
+      });
+      saveToLocalStorage();
+      triggerConfetti();
+      if (currentView === "workout") renderWorkoutPlan();
+      if (currentView === "dashboard") renderDashboard();
+      return true;
+    }
+
+    // Confetti effect
+    function triggerConfetti() {
+      const canvas = document.createElement("canvas");
+      canvas.style.position = "fixed"; canvas.style.top = "0"; canvas.style.left = "0"; canvas.style.pointerEvents = "none"; canvas.style.zIndex = "9999";
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      let particles = [];
+      for (let i = 0; i < 120; i++) {
+        particles.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 12, vy: Math.random() * 12 + 6, size: Math.random() * 6 + 3, color: `hsl(${Math.random() * 360}, 80%, 60%)` });
+      }
+      function draw() { ctx.clearRect(0, 0, canvas.width, canvas.height); particles.forEach(p => { ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); p.x += p.vx; p.y += p.vy; if (p.y > canvas.height) p.y = 0; }); requestAnimationFrame(draw); }
+      draw();
+      setTimeout(() => canvas.remove(), 1800);
+    }
+
+    // Rest timer (simple modal)
+    function startRestTimer(seconds = 60) {
+      let timeLeft = seconds;
+      const modalDiv = document.createElement("div"); modalDiv.className = "fixed inset-0 bg-black/80 flex items-center justify-center z-50";
+      modalDiv.innerHTML = `<div class="glass-card rounded-2xl p-6 w-72 text-center"><i class="fas fa-hourglass-half text-3xl text-blue-400 mb-2"></i><p class="text-2xl font-mono" id="timerDisplay">${timeLeft}s</p><button id="closeTimerBtn" class="mt-4 bg-gray-700 px-4 py-1 rounded">Close</button></div>`;
+      document.body.appendChild(modalDiv);
+      const interval = setInterval(() => { timeLeft--; const disp = document.getElementById("timerDisplay"); if (disp) disp.innerText = `${timeLeft}s`; if (timeLeft <= 0) { clearInterval(interval); modalDiv.remove(); } }, 1000);
+      document.getElementById("closeTimerBtn")?.addEventListener("click", () => { clearInterval(interval); modalDiv.remove(); });
+    }
+
+    // ----- Dashboard -----
+    function renderDashboard() {
+      const container = document.getElementById("dynamicContent");
+      const hour = new Date().getHours();
+      let greeting = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+      const todayDate = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+      const waterGoal = 2.5;
+      const proteinTarget = 150, caloriesTarget = 2000;
+      const todayWorkoutKey = getCurrentDayName();
+      const todayWorkout = workoutData[todayWorkoutKey]?.exercises.slice(0,3) || ["Rest day"];
+      const completedCount = Object.values(weeklyWorkoutCompletion).filter(v => v === true).length;
+      const weeklyPercent = Math.round((completedCount / 7) * 100);
+      const motivationalQuotes = ["“Usman, you are stronger than yesterday.”", "“Discipline over motivation — rise up.”", "“Every rep brings you closer to greatness.”", "“Consistency is the ultimate superpower.”"];
+      const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+      
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-6 rounded-3xl">
+            <h2 class="text-3xl font-bold">${greeting}, Usman 🔥</h2>
+            <p class="text-gray-300">${todayDate}</p>
+            <div class="flex items-center gap-3 mt-2"><i class="fas fa-fire text-orange-500"></i><span class="text-xl font-semibold">Streak: ${userStreak} days</span></div>
+            <p class="text-blue-300 mt-1 italic">✨ ${randomQuote}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-burn text-2xl text-purple-400"></i><h3 class="text-lg font-bold mt-1">Calories Target</h3><p class="text-2xl font-bold">${caloriesTarget} kcal</p><div class="w-full bg-gray-700 rounded-full h-2 mt-2"><div class="bg-purple-500 h-2 rounded-full" style="width: 65%"></div></div></div>
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-drumstick-bite text-2xl text-green-400"></i><h3 class="text-lg font-bold">Protein Target</h3><p class="text-2xl">${proteinTarget}g</p><div class="w-full bg-gray-700 rounded-full h-2 mt-2"><div class="bg-green-500 h-2 rounded-full" style="width: 70%"></div></div></div>
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-tint text-2xl text-blue-400"></i><h3>Water Intake</h3><div class="flex items-center gap-2"><span class="text-2xl font-bold">${waterIntake}L</span><span class="text-sm">/ ${waterGoal}L</span></div><div class="w-full bg-gray-700 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: ${(waterIntake/waterGoal)*100}%"></div></div><button id="addWaterBtn" class="mt-2 text-xs bg-blue-600/50 px-3 py-1 rounded">+0.2L</button></div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="glass-card p-5 rounded-2xl text-center"><h3 class="text-xl">Weekly Completion</h3><div class="relative w-32 h-32 mx-auto mt-2"><canvas id="weekProgressRing" width="120" height="120"></canvas><div class="absolute inset-0 flex items-center justify-center text-2xl font-bold">${weeklyPercent}%</div></div></div>
+            <div class="glass-card p-5 rounded-2xl"><h3 class="text-xl"><i class="fas fa-calendar-day"></i> Today's Workout</h3><ul class="mt-2 space-y-1">${todayWorkout.map(ex => `<li class="text-sm"><i class="fas fa-check-circle text-green-400 text-xs mr-2"></i>${ex}</li>`).join('')}</ul><button id="quickCompleteWorkoutBtn" class="mt-3 w-full bg-gradient-to-r from-blue-600 to-indigo-600 py-2 rounded-xl text-sm">Mark Today Complete ✨</button></div>
+          </div>
+          <div class="glass-card p-5 rounded-2xl"><h3>📊 Step Counter & Sleep</h3><div class="flex flex-wrap gap-6"><div><i class="fas fa-shoe-prints"></i> Steps: ${dailyStepCount} <button id="addSteps" class="ml-2 bg-gray-700 px-2 rounded">+500</button></div><div><i class="fas fa-bed"></i> Sleep: ${sleepHours}h <button id="addSleep" class="ml-2 bg-gray-700 px-2 rounded">+1h</button></div></div></div>
+        </div>
+      `;
+      // draw ring chart
+      const canvasRing = document.getElementById("weekProgressRing");
+      if (canvasRing) {
+        const ctx = canvasRing.getContext("2d");
+        new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [weeklyPercent, 100-weeklyPercent], backgroundColor: ['#3b82f6', '#2d2d3a'], borderWidth: 0 }] }, options: { cutout: '70%', responsive: true, maintainAspectRatio: true, plugins: { tooltip: { enabled: false } } } });
+      }
+      document.getElementById("addWaterBtn")?.addEventListener("click", () => { waterIntake = Math.min(waterIntake + 0.2, 3.0); saveToLocalStorage(); renderDashboard(); });
+      document.getElementById("addSteps")?.addEventListener("click", () => { dailyStepCount += 500; saveToLocalStorage(); renderDashboard(); });
+      document.getElementById("addSleep")?.addEventListener("click", () => { sleepHours = Math.min(sleepHours + 1, 12); saveToLocalStorage(); renderDashboard(); });
+      document.getElementById("quickCompleteWorkoutBtn")?.addEventListener("click", () => { markWorkoutCompleteForDay(getCurrentDayName()); renderDashboard(); });
+    }
+
+    // Workout Plan
+    let selectedDay = "monday";
+    function renderWorkoutPlan() {
+      const container = document.getElementById("dynamicContent");
+      const weekDays = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+      const dayData = workoutData[selectedDay];
+      const completedFlag = weeklyWorkoutCompletion[selectedDay];
+      container.innerHTML = `
+        <div class="glass-card p-6 rounded-3xl">
+          <h2 class="text-2xl font-bold mb-4"><i class="fas fa-dumbbell mr-2"></i>Usman's Weekly Plan</h2>
+          <div class="flex flex-wrap gap-2 mb-6">${weekDays.map(day => `<button data-day="${day}" class="day-tab px-4 py-2 rounded-xl ${selectedDay === day ? 'bg-blue-600 text-white' : 'bg-gray-800/50'} transition">${day.slice(0,3)}</button>`).join('')}</div>
+          <div class="bg-black/30 p-4 rounded-2xl">
+            <h3 class="text-xl font-bold">${dayData.name} ${completedFlag ? '✅ Completed' : '⚡ Pending'}</h3>
+            <ul class="mt-4 space-y-3">${dayData.exercises.map((ex, idx) => `<li class="flex items-center gap-3"><input type="checkbox" data-day="${selectedDay}" data-exercise="${idx}" class="exercise-checkbox w-5 h-5 accent-blue-500" ${exerciseChecked[`${selectedDay}_${idx}`] ? 'checked' : ''}> <span class="${exerciseChecked[`${selectedDay}_${idx}`] ? 'line-through text-gray-400' : ''}">${ex}</span></li>`).join('')}</ul>
+            <div class="flex flex-wrap gap-3 mt-6">
+              <button id="completeDayBtn" class="bg-green-600/80 px-5 py-2 rounded-xl shadow">✅ Mark Full Day Done</button>
+              <button id="restTimerBtn" class="bg-blue-600/60 px-5 py-2 rounded-xl"><i class="fas fa-hourglass-start"></i> Rest Timer (60s)</button>
+            </div>
+          </div>
+          <div class="mt-6 h-2 bg-gray-800 rounded-full"><div class="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full" style="width: ${Math.round((Object.values(weeklyWorkoutCompletion).filter(v=>v).length/7)*100)}%"></div><p class="text-sm mt-2">Weekly Progress: ${Object.values(weeklyWorkoutCompletion).filter(v=>v).length}/7 days</p></div>
+        </div>
+      `;
+      document.querySelectorAll(".day-tab").forEach(btn => btn.addEventListener("click", (e) => { selectedDay = e.target.dataset.day; renderWorkoutPlan(); }));
+      document.querySelectorAll(".exercise-checkbox").forEach(cb => cb.addEventListener("change", (e) => {
+        const day = e.target.dataset.day;
+        const idx = e.target.dataset.exercise;
+        exerciseChecked[`${day}_${idx}`] = e.target.checked;
+        saveToLocalStorage();
+        renderWorkoutPlan(); // re-render to show line-through
+      }));
+      document.getElementById("completeDayBtn")?.addEventListener("click", () => { markWorkoutCompleteForDay(selectedDay); renderWorkoutPlan(); });
+      document.getElementById("restTimerBtn")?.addEventListener("click", () => startRestTimer(60));
+    }
+
+    // Meals
+    function renderMeals() {
+      const container = document.getElementById("dynamicContent");
+      container.innerHTML = `
+        <div class="space-y-6">
+          <div class="glass-card p-6 rounded-3xl"><h2 class="text-3xl font-bold">🍽️ Meal Plan</h2><p>Fueled for Usman's goals</p><div class="mt-3 p-3 bg-black/30 rounded-xl"><span class="font-bold">🎯 Calories Target: 1900–2100 kcal</span> | <span class="font-bold">💪 Protein Target: 130–160g</span></div></div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-sun text-yellow-400 text-2xl"></i><h3 class="text-xl font-bold mt-1">BREAKFAST</h3><ul class="list-disc ml-5"><li>Eggs + oatmeal + banana</li><li>Greek yogurt + berries</li><li>Protein smoothie</li></ul></div>
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-utensils text-green-400 text-2xl"></i><h3 class="text-xl font-bold">LUNCH</h3><ul><li>Chicken + rice + vegetables</li><li>Turkey sandwich + yogurt</li><li>Tuna + salad</li></ul></div>
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-moon text-indigo-400 text-2xl"></i><h3 class="text-xl font-bold">DINNER</h3><ul><li>Grilled chicken + potatoes</li><li>Lean beef + rice</li><li>Salmon + vegetables</li></ul></div>
+            <div class="glass-card p-5 rounded-2xl"><i class="fas fa-carrot text-orange-400 text-2xl"></i><h3 class="text-xl font-bold">SNACKS</h3><ul><li>Fruit, Protein bars, Yogurt, Nuts, Cottage cheese</li></ul></div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Progress Page with BMI & Weight Chart
+    function renderProgress() {
+      const container = document.getElementById("dynamicContent");
+      let defaultHeight = 175, defaultWeight = (weightEntries.length ? weightEntries[weightEntries.length-1].weight : 75);
+      const bmiCalc = (w, h) => (w / ((h/100)**2)).toFixed(1);
+      let bmi = bmiCalc(defaultWeight, defaultHeight);
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="glass-card p-5 rounded-2xl"><h2 class="text-2xl font-bold">📈 Progress Analytics</h2><p>Usman, track your journey</p></div>
+          <div class="grid md:grid-cols-2 gap-5">
+            <div class="glass-card p-5"><h3>⚖️ BMI Calculator</h3><input type="number" id="weightInput" placeholder="Weight (kg)" class="bg-gray-800 p-2 rounded w-full mt-2" value="${defaultWeight}"><input type="number" id="heightInput" placeholder="Height (cm)" class="bg-gray-800 p-2 rounded w-full mt-2" value="${defaultHeight}"><p class="mt-2">Your BMI: <span id="bmiValue">${bmi}</span></p><button id="calcBmiBtn" class="bg-blue-600 mt-2 px-4 py-1 rounded">Update</button></div>
+            <div class="glass-card p-5"><h3>🏋️ Strength & Habit</h3><p>🔥 Current Streak: ${userStreak} days</p><p>✅ Days completed this week: ${Object.values(weeklyWorkoutCompletion).filter(v=>v).length}/7</p><label class="flex gap-2 mt-2"><input type="checkbox" id="habitWaterCheck"> 💧 Drank 2L+ water</label><label class="flex gap-2"><input type="checkbox" id="habitSleepCheck"> 😴 Slept 7+ hours</label></div>
+          </div>
+          <div class="glass-card p-5"><canvas id="weightChartCanvas" height="200"></canvas><button id="addWeightMock" class="mt-2 bg-gray-700 px-3 py-1 rounded text-sm">+ Log New Weight</button></div>
+        </div>
+      `;
+      // render chart
+      const ctx = document.getElementById("weightChartCanvas")?.getContext("2d");
+      if (ctx) {
+        if (weightChart) weightChart.destroy();
+        weightChart = new Chart(ctx, { type: 'line', data: { labels: weightEntries.map(e=>e.date), datasets: [{ label: 'Weight (kg)', data: weightEntries.map(e=>e.weight), borderColor: '#3b82f6', tension: 0.3, fill: false }] } });
+      }
+      document.getElementById("calcBmiBtn")?.addEventListener("click", () => { const w = parseFloat(document.getElementById("weightInput").value); const h = parseFloat(document.getElementById("heightInput").value); if(w && h) document.getElementById("bmiValue").innerText = (w / ((h/100)**2)).toFixed(1); });
+      document.getElementById("addWeightMock")?.addEventListener("click", () => {
+        let newWeight = parseFloat(prompt("Enter new weight (kg):", weightEntries[weightEntries.length-1]?.weight || 75));
+        if (!isNaN(newWeight)) {
+          const newEntry = { date: `Week ${weightEntries.length+1}`, weight: newWeight };
+          weightEntries.push(newEntry);
+          saveToLocalStorage();
+          renderProgress();
+        }
+      });
+      document.getElementById("habitWaterCheck")?.addEventListener("change", (e) => { if(e.target.checked) alert("Good hydration, Usman! 💧"); });
+      document.getElementById("habitSleepCheck")?.addEventListener("change", (e) => { if(e.target.checked) alert("Rest is progress! 💪"); });
+    }
+
+    // Daily Check-in page (manual)
+    function renderCheckInPage() {
+      const container = document.getElementById("dynamicContent");
+      container.innerHTML = `<div class="glass-card p-8 rounded-3xl text-center"><i class="fas fa-clipboard-list text-5xl text-blue-400"></i><h2 class="text-2xl mt-3">Evening Reflection</h2><p>Usman, did you finish today's workout?</p><div class="flex flex-wrap justify-center gap-4 mt-6"><button id="checkYes" class="bg-green-600 px-6 py-2 rounded-xl">✅ Yes</button><button id="checkPartial" class="bg-yellow-600 px-6 py-2 rounded-xl">⏳ Partially</button><button id="checkNo" class="bg-red-600 px-6 py-2 rounded-xl">❌ No</button></div><div id="checkinMsg" class="mt-4 text-gray-300"></div></div>`;
+      document.getElementById("checkYes")?.addEventListener("click", () => { document.getElementById("checkinMsg").innerHTML = "Amazing, Usman! Keep rising 💪"; triggerConfetti(); });
+      document.getElementById("checkPartial")?.addEventListener("click", () => { document.getElementById("checkinMsg").innerHTML = "Consistency over perfection. Tomorrow's another chance!"; });
+      document.getElementById("checkNo")?.addEventListener("click", () => { document.getElementById("checkinMsg").innerHTML = "Rest is productive. Reset & crush tomorrow."; });
+    }
+
+    // Evening auto modal (only once per day)
+    function showEveningModalIfNeeded() {
+      const hourNow = new Date().getHours();
+      const todayStr = new Date().toISOString().slice(0,10);
+      const modalFlagKey = `RiseFit_Modal_${todayStr}`;
+      const alreadyShown = localStorage.getItem(modalFlagKey);
+      if (hourNow >= 18 && !alreadyShown) {
+        localStorage.setItem(modalFlagKey, "true");
+        const modal = document.createElement("div"); modal.className = "fixed inset-0 bg-black/80 flex items-center justify-center z-50";
+        modal.innerHTML = `<div class="glass-card rounded-2xl p-6 w-80 text-center"><i class="fas fa-moon text-2xl"></i><h3 class="text-xl mt-2">Evening Check-in, Usman</h3><p>Did you complete today’s workout?</p><div class="flex gap-3 justify-center mt-4"><button data-ans="yes" class="bg-green-600 p-2 rounded">Yes</button><button data-ans="partial" class="bg-yellow-600 p-2 rounded">Partially</button><button data-ans="no" class="bg-red-600 p-2 rounded">No</button></div></div>`;
+        document.body.appendChild(modal);
+        modal.querySelectorAll("button").forEach(btn => btn.addEventListener("click", (e) => { modal.remove(); alert(`Thanks Usman! Your honesty fuels progress.`); }));
+      }
+    }
+
+    // Navigation and init
+    function setActiveView(view) {
+      currentView = view;
+      if (view === "dashboard") renderDashboard();
+      else if (view === "workout") renderWorkoutPlan();
+      else if (view === "meals") renderMeals();
+      else if (view === "progress") renderProgress();
+      else if (view === "checkin") renderCheckInPage();
+      document.querySelectorAll(".nav-desktop").forEach(btn => { if(btn.dataset.nav === view) btn.classList.add("bg-white/10"); else btn.classList.remove("bg-white/10"); });
+      document.querySelectorAll(".mobile-nav-btn").forEach(btn => { if(btn.dataset.mobileNav === view) btn.classList.add("bottom-nav-active"); else btn.classList.remove("bottom-nav-active"); });
+    }
+
+    // Initialize after hero dismissal
+    document.getElementById("startJourneyBtn")?.addEventListener("click", () => {
+      document.getElementById("heroSection").style.display = "none";
+      document.getElementById("appContainer").classList.remove("hidden");
+      loadFromLocalStorage();
+      setActiveView("dashboard");
+      setTimeout(() => showEveningModalIfNeeded(), 1500);
+    });
+
+    document.querySelectorAll(".nav-desktop").forEach(btn => btn.addEventListener("click", (e) => setActiveView(e.target.closest("[data-nav]").dataset.nav)));
+    document.querySelectorAll(".mobile-nav-btn").forEach(btn => btn.addEventListener("click", (e) => setActiveView(e.target.closest("[data-mobile-nav]").dataset.mobileNav)));
+    document.getElementById("resetAllDataBtn")?.addEventListener("click", resetAllData);
+  </script>
+</body>
+</html>
